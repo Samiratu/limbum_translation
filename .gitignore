@@ -18,9 +18,6 @@ venv/
 # macOS
 .DS_Store
 
-# Data (raw data not distributed via git)
-data/raw/
-
 # Notebooks checkpoints
 .ipynb_checkpoints/
 
@@ -41,8 +38,6 @@ results/paper_draft_v1.md
 
 # Local notebook backups
 notebooks/colab_experiments_local_backup.ipynb
-notebooks/data_cleaning.ipynb
-notebooks/eda_visualization.ipynb
 notebooks/morphological_density_boxplot.png
 
 # macOS metadata
