@@ -1,18 +1,49 @@
 # Python
 __pycache__/
 *.pyc
+*.pyo
 
-# Data (IMPORTANT)
+# Virtual environment
+.venv/
+venv/
+.env
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# GitHub Copilot instructions
+.github/
+
+# macOS
+.DS_Store
+
+# Data (raw data not distributed via git)
 data/raw/
-#data/processed/new_testament_cleaned.csv
 
 # Notebooks checkpoints
 .ipynb_checkpoints/
 
-# Models
+# Models (too large for git)
 *.pt
 *.bin
+*.safetensors
 
-# Environment
-.env
-venv/
+# MCP server (local tooling, not part of the research)
+mcp_server/
+
+# Paper drafts (not public yet)
+results/indaba_2026_paper.md
+results/indaba_2026_abstract.md
+results/indaba_2026_outline.md
+results/emnlp_2026_scope.md
+results/paper_draft_v1.md
+
+# Local notebook backups
+notebooks/colab_experiments_local_backup.ipynb
+notebooks/data_cleaning.ipynb
+notebooks/eda_visualization.ipynb
+notebooks/morphological_density_boxplot.png
+
+# macOS metadata
+*.DS_Store

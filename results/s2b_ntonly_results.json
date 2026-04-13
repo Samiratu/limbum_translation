@@ -1,0 +1,35 @@
+[
+  {
+    "system": "s2b_ntonly (test_combined)",
+    "n_pairs": 885,
+    "chrf2pp": 45.58,
+    "sacrebleu": 29.31,
+    "diacritic_accuracy": 0.0,
+    "da_correct": 0,
+    "da_total": 1,
+    "chrf2pp_ci95": [44.2, 46.8],
+    "da_ci95": [0.0, 0.0]
+  },
+  {
+    "system": "s2b_ntonly (test_nt)",
+    "n_pairs": 739,
+    "chrf2pp": 47.44,
+    "sacrebleu": 30.93,
+    "diacritic_accuracy": null,
+    "da_correct": 0,
+    "da_total": 0,
+    "chrf2pp_ci95": [46.1, 48.9],
+    "da_ci95": null
+  },
+  {
+    "system": "s2b_ntonly (test_dict)",
+    "n_pairs": 146,
+    "chrf2pp": 15.30,
+    "sacrebleu": 1.03,
+    "diacritic_accuracy": 0.0,
+    "da_correct": 0,
+    "da_total": 1,
+    "chrf2pp_ci95": [14.1, 16.6],
+    "da_ci95": [0.0, 0.0]
+  }
+]

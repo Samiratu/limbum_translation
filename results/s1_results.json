@@ -1,0 +1,53 @@
+[
+  {
+    "system": "S1 (test)",
+    "n_pairs": 885,
+    "chrf2pp": 14.47,
+    "sacrebleu": 1.32,
+    "diacritic_accuracy": 0.0,
+    "da_correct": 0,
+    "da_total": 1,
+    "chrf2pp_ci95": [
+      14.07,
+      14.86
+    ],
+    "da_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "system": "S1 (test_nt)",
+    "n_pairs": 739,
+    "chrf2pp": 15.56,
+    "sacrebleu": 1.51,
+    "diacritic_accuracy": 0.0,
+    "da_correct": 0,
+    "da_total": 0,
+    "chrf2pp_ci95": [
+      15.16,
+      15.94
+    ],
+    "da_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "system": "S1 (test_dict)",
+    "n_pairs": 146,
+    "chrf2pp": 6.36,
+    "sacrebleu": 0.34,
+    "diacritic_accuracy": 0.0,
+    "da_correct": 0,
+    "da_total": 1,
+    "chrf2pp_ci95": [
+      5.91,
+      6.86
+    ],
+    "da_ci95": [
+      0.0,
+      0.0
+    ]
+  }
+]
