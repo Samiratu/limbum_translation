@@ -69,7 +69,7 @@ Split: 80/10/10 (train/dev/test), stratified by source domain.
 - PyTorch with CUDA (for GPU training)
 - See `requirements.txt` for full dependencies
 
-All experiments run on a single T4 GPU (15 GB VRAM) available free through Google Colab.
+All experiments run on a single T4 GPU (15 GB VRAM) available through Google Colab Pro.
 
 ## Citation
 
