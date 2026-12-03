@@ -23,7 +23,7 @@ schedule for every system and 3 seeds.
 - `analyse.py`: tables + paired bootstrap against `avg3` (CPU)
 - `run_sheet.csv`: the 37 runs. Put your name in `owner` before starting, mark `status` when done
 
-## Running on Colab (T4, about 1 hour per run)
+## Running on Colab (T4, about 1 h 45 min per run)
 
 The files live in `rerun/` inside the limbum_translation repo; run everything from the repo root.
 
@@ -39,8 +39,16 @@ from google.colab import drive; drive.mount('/content/drive')
 
 Each run writes `runs/<name>_seed<k>/` with `test_hyp.txt`, `dev_hyp.txt` and `meta.json`
 (scores, epochs, minutes, and the 5 language tokens nearest to the initial `lmp_Latn` vector).
-Writing straight to the shared Drive folder means nothing is lost if Colab disconnects; a run
-that dies partway must be restarted from the beginning.
+Training checkpoints are saved once per epoch. By default they go to the local Colab disk
+(`/content/ckpt`) and are deleted at the end. To keep them on Drive, add
+`--ckpt_dir /content/drive/MyDrive/limbum_rerun/ckpt`: a run that disconnects then resumes from its
+last saved epoch when you rerun the same command. Each checkpoint is about 7.5 GB (model + optimizer)
+and up to two exist during a run, so the Drive needs ~15 GB free per run in progress.
+Add `--keep_ckpt` to keep them after the run, or `--save_model` to keep only the final model (~2.5 GB).
+
+**Shared folder:** the owner creates `limbum_rerun/runs` in their Drive and shares it (Editor) with
+everyone. Each person opens the shared folder in Drive and uses *Organize → Add shortcut → My Drive*,
+so `/content/drive/MyDrive/limbum_rerun/runs` is the same folder for all of us.
 
 ## Order
 
