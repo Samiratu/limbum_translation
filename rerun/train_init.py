@@ -21,6 +21,9 @@ Usage (Colab, from the repo root, after `python rerun/prepare_data.py --repo_roo
   python rerun/train_init.py --name s0 --init zeroshot --seed 1
 
 Outputs: <out_root>/<name>_seed<k>/{test_hyp.txt, dev_hyp.txt, meta.json}
+Checkpoints: <ckpt_dir>/<name>_seed<k>/checkpoint-*. If a run is restarted with the same
+--ckpt_dir, it resumes from the last saved epoch. Use --keep_ckpt to keep them afterwards,
+or --save_model to keep only the final best model (~2.5 GB, no optimizer state).
 Copy each run folder to the shared Drive folder when it finishes.
 """
 import argparse
@@ -158,7 +161,7 @@ def translate(model, tokenizer, src_id, texts, beams, bs=16):
     for i in range(0, len(texts), bs):
         enc = encode_sources(tokenizer, src_id, texts[i:i + bs]).to(dev)
         out = model.generate(**enc, forced_bos_token_id=bos, num_beams=beams,
-                             max_new_tokens=MAX_LEN)
+                             max_length=MAX_LEN + 2)  # +2 = decoder start + eng_Latn
         hyps += [detok(h) for h in tokenizer.batch_decode(out, skip_special_tokens=True)]
     return hyps
 
@@ -177,6 +180,11 @@ def main():
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--splits_dir", default="data/splits")
     ap.add_argument("--out_root", default="runs")
+    ap.add_argument("--ckpt_dir", default="/content/ckpt" if Path("/content").exists() else "ckpt",
+                    help="where training checkpoints go (local disk by default; point at Drive to "
+                         "survive Colab disconnects — about 7.5 GB per checkpoint, up to 2 at a time)")
+    ap.add_argument("--keep_ckpt", action="store_true",
+                    help="keep the checkpoints after the run finishes (default: delete them)")
     ap.add_argument("--save_model", action="store_true")
     args = ap.parse_args()
 
@@ -184,6 +192,8 @@ def main():
     splits = Path(args.splits_dir)
     run_dir = Path(args.out_root) / f"{args.name}_seed{args.seed}"
     run_dir.mkdir(parents=True, exist_ok=True)
+    # checkpoints (~2.5 GB each, plus optimizer state) stay on local disk; only outputs go to run_dir
+    ckpt_dir = Path(args.ckpt_dir) / f"{args.name}_seed{args.seed}"
     device = "cuda" if torch.cuda.is_available() else "cpu"
     t0 = time.time()
 
@@ -223,7 +233,7 @@ def main():
 
         model.generation_config.forced_bos_token_id = tokenizer.convert_tokens_to_ids(ENG)
         targs = Seq2SeqTrainingArguments(
-            output_dir=str(run_dir / "ckpt"),
+            output_dir=str(ckpt_dir),
             eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
             load_best_model_at_end=True, metric_for_best_model="chrf2pp", greater_is_better=True,
             per_device_train_batch_size=BATCH_SIZE, per_device_eval_batch_size=8,
@@ -239,14 +249,20 @@ def main():
             processing_class=tokenizer, compute_metrics=compute_metrics,
             callbacks=[EarlyStoppingCallback(early_stopping_patience=PATIENCE)],
         )
-        trainer.train()
+        from transformers.trainer_utils import get_last_checkpoint
+        last = get_last_checkpoint(str(ckpt_dir)) if ckpt_dir.exists() else None
+        if last:
+            print(f"Resuming from {last}")
+            meta["resumed_from"] = last
+        trainer.train(resume_from_checkpoint=last)
         meta["best_dev_chrf2pp_greedy"] = round(trainer.state.best_metric, 2)
         meta["epochs_run"] = round(trainer.state.epoch, 2)
         meta["log_history"] = trainer.state.log_history
         if args.save_model:
             trainer.save_model(str(run_dir / "best_model"))
         import shutil
-        shutil.rmtree(run_dir / "ckpt", ignore_errors=True)
+        if not args.keep_ckpt:
+            shutil.rmtree(ckpt_dir, ignore_errors=True)
         model = trainer.model
 
     # final outputs, beam 4
